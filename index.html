@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TripoliChase – Registration</title>
+
+<style>
+body{
+  font-family: Arial, Helvetica, sans-serif;
+  background:#fff;
+  color:#000;
+  margin:0;
+}
+header{
+  padding:50px 20px;
+  text-align:center;
+  border-bottom:1px solid #ddd;
+}
+header h1{
+  font-size:2.4em;
+  margin-bottom:10px;
+}
+header p{
+  max-width:900px;
+  margin:0 auto;
+  line-height:1.6;
+  font-size:1.1em;
+}
+main{
+  max-width:900px;
+  margin:40px auto;
+  padding:20px;
+}
+section{ display:none; }
+section.active{ display:block; }
+
+h2{
+  border-bottom:1px solid #ccc;
+  padding-bottom:6px;
+}
+
+label{
+  display:block;
+  margin-top:18px;
+  font-weight:bold;
+}
+input, textarea{
+  width:100%;
+  padding:12px;
+  font-size:1em;
+  margin-top:6px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+textarea{ min-height:90px; }
+
+.buttons{
+  margin-top:30px;
+  display:flex;
+  justify-content:space-between;
+}
+button{
+  padding:14px 26px;
+  border:none;
+  font-size:1em;
+  cursor:pointer;
+}
+.next{ background:#000; color:#fff; }
+.prev{ background:#eee; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>TripoliChase – Registration</h1>
+<p>
+Race across Tripoli in teams of 5, solving clues and challenges to find X, the final checkpoint.
+The first team to reach X wins $250, while the 2nd and 3rd teams win vouchers.
+Fun, competitive, and full of surprises — limited spots.
+</p>
+</header>
+
+<main>
+<form id="form" novalidate>
+
+<!-- TEAM -->
+<section class="active">
+<h2>Team Name</h2>
+<label>Team name *</label>
+<input name="teamName" required pattern="[A-Za-z0-9 ]{2,50}">
+<div class="buttons">
+<span></span><button type="button" class="next">Next</button>
+</div>
+</section>
+
+<!-- PLAYERS -->
+<script>
+function player(n){
+document.write(`
+<section>
+<h2>Player ${n}</h2>
+
+<label>First name *</label>
+<input name="p${n}First" required pattern="[A-Za-z ]+" title="Letters only">
+
+<label>Last name *</label>
+<input name="p${n}Last" required pattern="[A-Za-z ]+" title="Letters only">
+
+<label>Phone number (+961) *</label>
+<input name="p${n}Phone" required pattern="\\+961[0-9]{7,10}" placeholder="+961XXXXXXXX">
+
+<label>Email *</label>
+<input type="email" name="p${n}Email" required>
+
+<label>Age *</label>
+<input type="number" name="p${n}Age" required min="5" max="90">
+
+<div class="buttons">
+<button type="button" class="prev">Previous</button>
+<button type="button" class="next">Next</button>
+</div>
+</section>
+`);
+}
+for(let i=1;i<=5;i++) player(i);
+</script>
+
+<!-- QUESTION -->
+<section>
+<h2>Ask us a question (optional)</h2>
+<textarea name="question"></textarea>
+<div class="buttons">
+<button type="button" class="prev">Previous</button>
+<button type="button" class="next">Next</button>
+</div>
+</section>
+
+<!-- PAYMENT -->
+<section>
+<h2>Payment & Confirmation</h2>
+<p>
+<strong>Payment via Whish Money</strong><br><br>
+Amount: $15 per person ($75 per team)<br>
+Whish Number: 30740769-03<br>
+Phone: 96176454403<br>
+Name: Jude El Hallab<br><br>
+After payment, you will be contacted on WhatsApp to confirm your registration.
+</p>
+
+<label>
+<input type="checkbox" required>
+I understand registration is confirmed only after payment and WhatsApp verification.
+</label>
+
+<div class="buttons">
+<button type="button" class="prev">Previous</button>
+<button type="submit" class="next">Submit Registration</button>
+</div>
+</section>
+
+</form>
+</main>
+
+<script>
+const sections = [...document.querySelectorAll("section")];
+let current = 0;
+
+function show(){
+  sections.forEach((s,i)=>s.classList.toggle("active",i===current));
+}
+
+function validateSection(){
+  const inputs = sections[current].querySelectorAll("input, textarea");
+  for(const input of inputs){
+    if(!input.checkValidity()){
+      input.reportValidity();
+      return false;
+    }
+  }
+  return true;
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.classList.contains("next")){
+    if(validateSection()){
+      current++; show();
+    }
+  }
+  if(e.target.classList.contains("prev")){
+    current--; show();
+  }
+});
+
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!validateSection()) return;
+
+  fetch("https://script.google.com/macros/s/AKfycbwXz52TqBrzvMAbKtIH641xoJXcRxCG9k4x1TWjen0YiQE4tTAGA0UqnJOAjcKAaM0nkA/exec",{method:"POST",body:new FormData(e.target)})
+  .then(r=>r.text())
+  .then(r=>{
+    if(r==="success"){
+      alert("Registration received. We will contact you on WhatsApp after payment confirmation.");
+      e.target.reset(); current=0; show();
+    }else{
+      alert("Submission failed. Please try again.");
+    }
+  });
+});
+</script>
+
+</body>
+</html>
